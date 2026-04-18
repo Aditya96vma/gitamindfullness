@@ -16,6 +16,8 @@ interface AppContextProps {
   setSimulatedDay: (day: string) => void;
   activeTab: "converse" | "practice" | "today";
   setActiveTab: (tab: "converse" | "practice" | "today") => void;
+  useMock: boolean;
+  setUseMock: (mock: boolean) => void;
 }
 
 const AppContext = createContext<AppContextProps | undefined>(undefined);
@@ -26,6 +28,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   const [journalFramework, setJournalFramework] = useState<JournalFramework>("saksi");
   const [simulatedDay, setSimulatedDay] = useState("Day 1");
   const [activeTab, setActiveTab] = useState<"converse" | "practice" | "today">("converse");
+  const [useMock, setUseMock] = useState<boolean>(true);
 
   return (
     <AppContext.Provider
@@ -34,7 +37,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         uiAudioTexture, setUiAudioTexture,
         journalFramework, setJournalFramework,
         simulatedDay, setSimulatedDay,
-        activeTab, setActiveTab
+        activeTab, setActiveTab,
+        useMock, setUseMock
       }}
     >
       {children}

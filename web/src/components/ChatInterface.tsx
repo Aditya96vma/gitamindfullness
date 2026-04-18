@@ -12,7 +12,7 @@ type Message = {
 };
 
 export default function ChatInterface() {
-  const { setUiColorPalette, setUiAudioTexture, setJournalFramework } = useAppContext();
+  const { setUiColorPalette, setUiAudioTexture, setJournalFramework, setActiveTab, useMock, setUseMock } = useAppContext();
   const [messages, setMessages] = useState<Message[]>([
     { id: "1", text: "Namaste. I am your Guru. How can I assist you with your day or help you find balance?", sender: "agent" }
   ]);
@@ -41,15 +41,20 @@ export default function ChatInterface() {
       const response = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        // Sending session ID for state preservation on backend mock
-        body: JSON.stringify({ session_id: "user_session", message: newUserMessage.text })
+        // Sending session ID and mock preference for state preservation on backend
+        body: JSON.stringify({ session_id: "user_session", message: newUserMessage.text, use_mock: useMock })
       });
       
       const data = await response.json();
       
       // Update Context State dynamically
       if (data.ui_color_palette) setUiColorPalette(data.ui_color_palette as ColorPalette);
-      if (data.journal_framework_type) setJournalFramework(data.journal_framework_type as JournalFramework);
+      if (data.journal_framework_type) {
+        setJournalFramework(data.journal_framework_type as JournalFramework);
+        if (data.journal_framework_type === "split") {
+            setActiveTab("practice");
+        }
+      }
       if (data.ui_audio_texture) setUiAudioTexture(data.ui_audio_texture);
       
       const newAgentMessage: Message = { 
@@ -81,17 +86,26 @@ export default function ChatInterface() {
   return (
     <div className="flex flex-col h-[600px] max-w-2xl w-full mx-auto bg-slate-900/40 backdrop-blur-md rounded-3xl border border-slate-700/50 shadow-2xl overflow-hidden mt-8">
       {/* Header */}
-      <div className="p-4 border-b border-slate-700/50 flex items-center gap-3 bg-slate-800/50">
-        <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-amber-400 to-orange-500 flex items-center justify-center shadow-lg">
-          <Sparkles className="w-5 h-5 text-white" />
+      <div className="p-4 border-b border-slate-700/50 flex items-center justify-between bg-slate-800/50">
+        <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-amber-400 to-orange-500 flex items-center justify-center shadow-lg">
+              <Sparkles className="w-5 h-5 text-white" />
+            </div>
+            <div>
+              <h2 className="text-white font-semibold flex items-center gap-2">GitaMind Guide</h2>
+              <p className="text-xs text-slate-400 flex items-center gap-1">
+                <span className={`w-2 h-2 rounded-full inline-block animate-pulse ${useMock ? 'bg-amber-500' : 'bg-green-500'}`}></span>
+                {useMock ? 'Mock ADK Active' : 'Real ADK Active'}
+              </p>
+            </div>
         </div>
-        <div>
-          <h2 className="text-white font-semibold flex items-center gap-2">GitaMind Guide</h2>
-          <p className="text-xs text-slate-400 flex items-center gap-1">
-            <span className="w-2 h-2 rounded-full bg-green-500 inline-block animate-pulse"></span>
-            Guru ADK Active
-          </p>
-        </div>
+        
+        <button 
+          onClick={() => setUseMock(!useMock)}
+          className={`px-3 py-1.5 text-xs font-medium rounded-full transition-colors border ${useMock ? 'bg-amber-500/20 text-amber-300 border-amber-500/30' : 'bg-slate-700 text-slate-300 border-slate-600 hover:bg-slate-600'}`}
+        >
+          {useMock ? 'Mocked Mode' : 'Toggle Mock'}
+        </button>
       </div>
 
       {/* Messages */}
